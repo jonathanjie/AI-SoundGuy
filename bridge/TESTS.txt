@@ -1,0 +1,28 @@
+rustc 1.88.0 (6b00bc388 2025-06-23)
+Python 3.12.14
+   Compiling sq6 v0.1.0 (/workspace/sq6)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+   Compiling sq6 v0.1.0 (/workspace/sq6)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/main.rs (target/debug/deps/sq6-91de2e615655e372)
+
+running 3 tests
+test midi::tests::official_address_and_table ... ok
+test midi::tests::fragmented_reply ... ok
+test tests::loopback_ethernet_roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_apply_undo (__main__.Flow.test_apply_undo) ... ok
+test_config (__main__.Flow.test_config) ... ok
+test_expiry (__main__.Flow.test_expiry) ... ok
+test_stale (__main__.Flow.test_stale) ... ok
+test_stale_undo (__main__.Flow.test_stale_undo) ... ok
+test_surface (__main__.Flow.test_surface) ... ok
+test_timeout (__main__.Flow.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.046s
+
+OK
+Python MCP SDK: read, preview, operator apply, read and undo passed

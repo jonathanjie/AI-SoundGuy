@@ -1,0 +1,5 @@
+{
+  "input": 40, "source": "Test vocal",
+  "aux": 5, "destination": "Spare aux",
+  "midi_channel": 1, "confirmed_law": "Linear Taper"
+}

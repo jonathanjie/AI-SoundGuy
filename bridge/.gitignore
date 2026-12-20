@@ -1,0 +1,4 @@
+/target/
+/.venv/
+/live.json
+*.sock
