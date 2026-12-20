@@ -37,7 +37,7 @@ whisper-server --host 127.0.0.1 --port 8081 -m /path/to/ggml-base.en.bin
 WHISPER_URL=http://127.0.0.1:8081/inference
 ```
 
-The browser records four seconds, converts to mono 16 kHz PCM16 WAV and sends it to the loopback server. Review the result. To run the optional test, supply a synthetic WAV of “Please mute the guitar channel” to `node scripts/check-voice.mjs /path/to/command.wav` with the app and Whisper running. This uses Chromium’s simulated microphone.
+The browser records four seconds, converts to mono 16 kHz PCM16 WAV and sends it to the loopback server. Review the result. To run the optional test, supply a synthetic WAV of “Please mute the guitar channel” to `node scripts/check-voice.mjs /path/to/command.wav` with the app and Whisper running. This uses Chromium’s simulated microphone. Append `--model` to pass the reviewed transcript through the local chat model, check the exact change and undo it. The test needs the local text provider configured for this option.
 
 Without WHISPER_URL, the mic uses the [browser’s speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) where available. Some browsers transmit speech to a recognition service. The app asks before starting it. If this is unsuitable, decline and type or use your own offline dictation.
 
@@ -50,7 +50,7 @@ Without WHISPER_URL, the mic uses the [browser’s speech recognition](https://d
 Use a local endpoint that accepts OpenAI-style `input_audio` WAV data in a chat message. A normal text endpoint cannot listen. [llama.cpp multimodal support](https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md) requires a matching model and projector. For example, use a compatible pair from [Gemma 4 E2B](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF). Model files are not bundled. Review the model’s license before use.
 
 ```sh
-llama-server --host 127.0.0.1 --port 8082 --alias local-audio -c 8192 \
+llama-server --host 127.0.0.1 --port 8082 --alias local-audio -c 8192 --reasoning off --reasoning-budget 0 \
   -m /path/to/gemma-4-E2B-it-Q4_0.gguf \
   --mmproj /path/to/mmproj-gemma-4-E2B-it-Q8_0.gguf
 ```
@@ -61,6 +61,15 @@ LOCAL_AUDIO_MODEL=local-audio
 ```
 
 In Listen, choose **Local audio model**. Start with Analyze once. The app sends a WAV, relevant channel data, peak, RMS and frequency distribution. A model that responds slowly may still be working on a previous section of the song. An analysis pass is a snapshot. Live feedback suppression, room calibration and real-time mix continuity are outside the scope of this build.
+
+For the tested Gemma 4 configuration use both reasoning flags shown above with a recent llama.cpp build. The response limit is 500 tokens. A partial or invalid response is discarded. The selected channel’s floating-point signal can exceed 0 dBFS before output processing. In that case, only the model’s WAV is attenuated to preserve its shape. The assistant receives the original peak and RMS along with the WAV trim.
+
+Run these optional checks with Chromium, the full app and the configured local audio model running. They use the demo’s synthetic bass, verify the WAV and check the actual displayed controls before and after undo. The second check deliberately raises a virtual fader to +5 dB and the low shelf to +9 dB to exercise limited headroom. It stops after the first automatic move. No model is required to recommend an edit.
+
+```sh
+node scripts/check-local-audio.mjs --hot
+node scripts/check-local-audio.mjs --hot --auto
+```
 
 ### Optional Gemini
 

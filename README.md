@@ -21,7 +21,7 @@ For a self-contained preview run `npm run standalone` and use `dist/AI-SoundGuy.
 ### Three ways to work
 
 1. **Chat.** Press Play and try “Lower lead vocal by 2 dB”, “Pan keys 30 left” or “Boost the keys high mids by 1 dB”. The default is a small offline command parser. The mic button opens dictation with transcript review. Settings can switch to a local language model or Gemini. Model edits show exact before/after controls before you apply them.
-2. **Desk.** Choose an eight-channel bank or **All 24**. Use the illuminated name to open the selected EQ. Drag a fader, use its arrow keys for 1 dB or Shift + arrow for 0.1 dB, or edit the numeric value. Double-click a fader or pan control for unity or center. The four EQ bands are fixed at 120 Hz, 400 Hz, 2.5 kHz and 8 kHz. Press the EQ power button to compare bypass. Cmd/Ctrl-Z undoes a desk edit. Add Shift to redo. Monitor volume affects local playback only.
+2. **Desk.** Choose an eight-channel bank or **All 24**. Use the illuminated name to open the selected EQ. Drag a fader, use its arrow keys for 1 dB or Shift + arrow for 0.1 dB, or edit the numeric value. Double-click a fader or pan control for unity or center. The four EQ bands are fixed at 120 Hz, 400 Hz, 2.5 kHz and 8 kHz. Use an EQ arrow key for 0.5 dB or Shift + arrow for 0.1 dB. Press the EQ power button to compare bypass. Cmd/Ctrl-Z undoes a desk edit. Add Shift to redo. Monitor volume affects local playback only.
 3. **Listen & mix.** Start with **Analyze once** on the selected bass or the full mix. Review the result and apply or dismiss it. **Auto-adjust** is optional for virtual playback. Each pass samples four seconds, applies at most one 2 dB adjustment and then listens again, up to three passes. It stops on silence, an invalid response, a changed desk, an explicit stop or no suggested edit. The mic/line-in reference always requires review and never plays through the speakers.
 
 ![All 24 strips with a conversation and an activity log](docs/overview.png)
@@ -45,6 +45,10 @@ Copy `.env.example` to `.env`, configure only the services you want and restart 
 | Voice entry | A configured loopback Whisper server, otherwise browser speech recognition when supported. The browser service may process audio remotely. |
 
 Use only material you have permission to process. Never commit API keys or recordings. Imported file names can become channel names. They can be included with model requests. The local HTTP server binds only to 127.0.0.1. Keep it private.
+
+The [listening test](docs/verification.md#local-audio-model) used a real local audio model with a synthetic bass stem. The result shows what the model did, without grading its musical judgment.
+
+![Local audio model lowering the virtual bass shelf by one dB](docs/listening.png)
 
 ## Original Allen & Heath SQ-6
 
