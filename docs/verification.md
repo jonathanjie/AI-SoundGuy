@@ -34,11 +34,15 @@ The test raised only a virtual bass strip to +5 dB with its 120 Hz shelf at +9 d
 
 An earlier incomplete reply and a separate 3 dB edit were rejected. Providing explicit target ranges and using the documented server flags improved the tested responses. At lower level the model also recommended leaving the mix alone. These checks demonstrate the data path and enforcement of limits. They do not establish musical accuracy, how much the model relied on the supplied metrics, or suitability for real-time or live use. A CPU-only response can take tens of seconds. The llama.cpp build labels audio input experimental.
 
+## Separate channel listening experiment
+
+The [Helium benchmark](../benchmarks/helium/) uses the same 12 full mixes as its original run. Eight offline tests passed for the source recordings, channel sums, frequency bands, request contents, stored answers and scoring. The Python Playwright check verified synchronized playback, all 216 excerpt levels and nine viewport widths. The new model run stopped at the daily quota after one correct fader answer. Its EQ and unchanged cases are unscored.
+
 ## Compatibility still to establish
 
 | Area | Evidence and remaining work |
 | --- | --- |
-| Gemini | Request payloads, disclosure and rejection of a wrong-channel result were tested with simulated responses. No key, paid API call or particular Gemini version was tested. |
+| Gemini | The app gateway checks used simulated responses. The separate benchmark sent synthetic audio to Gemini Helium through its own client. The app gateway still needs end-to-end testing with a live provider. |
 | Browser speech service | Simulated recognition and cancellation passed. Real browser speech services, permissions, human voices, room microphones, Safari and macOS remain unverified. |
 | Single-file preview | Verified over loopback HTTP. Managed Chromium blocked direct file navigation in this environment. If local file playback is restricted, use the full app or serve the preview from a private localhost directory. |
 | Original SQ-6 | Documented MIDI, experimental Ethernet and simulated readback only. See the [compatibility table](../bridge/README.md#evidence-and-compatibility) and [first rehearsal checklist](../bridge/README.md#first-closed-rehearsal). Firmware, channel map, MIDI channel, taper, ganging, User Scene settings and USB occupancy are unknown. |

@@ -1,0 +1,13 @@
+﻿pair,category,offset,fault,expected,recommended,correct,first_response,first_s,finish,retry_s,usd,applied_change,needed,suggestion
+1,level,5,bass_level_down,bass_level_up,drums_high_up,False,drums_high_up,3.0827,STOP,,0.004194,Bass fader −6 dB,Bass fader +6 dB,Drums high shelf +9 dB
+2,EQ,10,bass_low_up,bass_low_down,none,False,none,2.9871,STOP,,0.004434,Bass low shelf +9 dB,Bass low shelf −9 dB,Leave unchanged
+3,control,10,none,none,drums_level_down,False,invalid,4.7711,MAX_TOKENS,3.4552,0.010008,Leave unchanged,Leave unchanged,Drums fader −6 dB
+4,level,0,bass_level_up,bass_level_down,drums_level_up,False,drums_level_up,4.6515,STOP,,0.0051615,Bass fader +6 dB,Bass fader −6 dB,Drums fader +6 dB
+5,EQ,0,bass_low_down,bass_low_up,drums_level_down,False,drums_level_down,3.7223,STOP,,0.001359,Bass low shelf −9 dB,Bass low shelf +9 dB,Drums fader −6 dB
+6,control,5,none,none,none,True,none,2.9032,STOP,,0.0046515,Leave unchanged,Leave unchanged,Leave unchanged
+7,control,0,none,none,drums_high_up,False,drums_high_up,2.7029,STOP,,0.0042465,Leave unchanged,Leave unchanged,Drums high shelf +9 dB
+8,level,5,drums_level_up,drums_level_down,drums_high_down,False,drums_high_down,4.1685,STOP,,0.003684,Drums fader +6 dB,Drums fader −6 dB,Drums high shelf −9 dB
+9,EQ,0,drums_high_up,drums_high_down,drums_level_up,False,drums_level_up,2.3799,STOP,,0.0039915,Drums high shelf +9 dB,Drums high shelf −9 dB,Drums fader +6 dB
+10,EQ,10,drums_high_down,drums_high_up,drums_level_down,False,drums_level_down,4.1549,STOP,,0.0032565,Drums high shelf −9 dB,Drums high shelf +9 dB,Drums fader −6 dB
+11,control,15,none,none,none,True,none,3.6677,STOP,,0.004629,Leave unchanged,Leave unchanged,Leave unchanged
+12,level,10,drums_level_down,drums_level_up,drums_level_up,True,drums_level_up,3.8952,STOP,,0.0041865,Drums fader −6 dB,Drums fader +6 dB,Drums fader +6 dB

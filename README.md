@@ -68,6 +68,10 @@ Set SQ_SOCKET to the absolute path, SQ_SOURCE to Test vocal and SQ_DESTINATION t
 
 Do not use the experimental Ethernet adapter during a service. Read the [closed-rehearsal guide](bridge/README.md#first-closed-rehearsal) before a bench test. No physical EQ or dynamics adapter is enabled. The virtual desk’s gain law is independent of the SQ’s NRPN fader law. A model with unrestricted shell or network access could bypass application-level separation.
 
+## Listening benchmark
+
+[Rebuild the Helium comparison and offline A/B player](benchmarks/helium/). Explore 12 synthetic mix pairs, solo the eight channels and review the measured levels. The original full-mix test scored 3/12. Helium corrected the first pair with separate tracks and meter readings before the daily quota stopped the run. The other 11 are unscored. A separate rule designed for these exact controls scored 12/12.
+
 ## Test and develop
 
 ```sh

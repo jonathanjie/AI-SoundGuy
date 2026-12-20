@@ -1,0 +1,126 @@
+{
+  "mix_only": {
+    "n": 12,
+    "correct": 3,
+    "level": {
+      "n": 4,
+      "correct": 1
+    },
+    "EQ": {
+      "n": 4,
+      "correct": 0
+    },
+    "control": {
+      "n": 4,
+      "correct": 2
+    },
+    "changed": {
+      "n": 8,
+      "correct": 1
+    },
+    "false_edits": 2,
+    "unsure": 0,
+    "invalid": 0,
+    "first": {
+      "audio_tokens": 3036,
+      "text_tokens": 6456,
+      "input_tokens": 9492,
+      "output_tokens": 4739,
+      "cached_tokens": 0,
+      "attempts": 12,
+      "list_usd": 0.0497805
+    },
+    "all": {
+      "audio_tokens": 3289,
+      "text_tokens": 6994,
+      "input_tokens": 10283,
+      "output_tokens": 5117,
+      "cached_tokens": 0,
+      "attempts": 13,
+      "list_usd": 0.053802
+    },
+    "median_s": 3.695,
+    "min_s": 2.3799,
+    "max_s": 4.7711,
+    "median_including_retries_s": 3.695,
+    "per_hour_usd_at_30s": 0.497805,
+    "first_correct": 3
+  },
+  "channels_and_dsp": {
+    "n": 1,
+    "correct": 1,
+    "level": {
+      "n": 1,
+      "correct": 1
+    },
+    "EQ": {
+      "n": 0,
+      "correct": 0
+    },
+    "control": {
+      "n": 0,
+      "correct": 0
+    },
+    "changed": {
+      "n": 1,
+      "correct": 1
+    },
+    "false_edits": 0,
+    "unsure": 0,
+    "invalid": 0,
+    "first": {
+      "audio_tokens": 2277,
+      "text_tokens": 1458,
+      "input_tokens": 3735,
+      "output_tokens": 315,
+      "cached_tokens": 0,
+      "attempts": 1,
+      "list_usd": 0.007965
+    },
+    "all": {
+      "audio_tokens": 2277,
+      "text_tokens": 1458,
+      "input_tokens": 3735,
+      "output_tokens": 315,
+      "cached_tokens": 0,
+      "attempts": 1,
+      "list_usd": 0.007965
+    },
+    "median_s": 6.4198,
+    "min_s": 6.4198,
+    "max_s": 6.4198,
+    "median_including_retries_s": 6.4198,
+    "per_hour_usd_at_30s": 0.9558,
+    "first_correct": 1
+  },
+  "dsp_rule": {
+    "n": 12,
+    "correct": 12,
+    "level": {
+      "n": 4,
+      "correct": 4
+    },
+    "EQ": {
+      "n": 4,
+      "correct": 4
+    },
+    "control": {
+      "n": 4,
+      "correct": 4
+    },
+    "changed": {
+      "n": 8,
+      "correct": 8
+    },
+    "false_edits": 0,
+    "unsure": 0,
+    "invalid": 0
+  },
+  "paired": {
+    "n": 1,
+    "improved": 1,
+    "regressed": 0,
+    "same_result": 0
+  },
+  "rejections_excluded": 1
+}

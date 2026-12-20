@@ -1,0 +1,122 @@
+[
+  {
+    "pair": 1,
+    "offset": 5,
+    "change": "bass_level_down",
+    "fix": "bass_level_up",
+    "peak_dbfs": -9.18,
+    "reference_rms": -28.3,
+    "modified_rms": -29.36,
+    "sha256": "d66a32337070dd8503cfe25a0f3d3adbb988e6ba5ae05e2fab70008bc0f8b311"
+  },
+  {
+    "pair": 2,
+    "offset": 10,
+    "change": "bass_low_up",
+    "fix": "bass_low_down",
+    "peak_dbfs": -10.55,
+    "reference_rms": -28.35,
+    "modified_rms": -28.45,
+    "sha256": "faa3045b2c12da9ce5e413e651fc79271b13bb69dcc1398ef5a553a852a6444a"
+  },
+  {
+    "pair": 3,
+    "offset": 10,
+    "change": "none",
+    "fix": "none",
+    "peak_dbfs": -10.55,
+    "reference_rms": -28.35,
+    "modified_rms": -28.35,
+    "sha256": "7111ae8f9156ae9b022f402844c60d28b1ef71606e850bff67d8c6bda992de8b"
+  },
+  {
+    "pair": 4,
+    "offset": 0,
+    "change": "bass_level_up",
+    "fix": "bass_level_down",
+    "peak_dbfs": -8.92,
+    "reference_rms": -28.26,
+    "modified_rms": -25.71,
+    "sha256": "593cd4b2c0b7ce8123e6573e346d6ea6fe2dbd66b20a539c78889200f60fcbbc"
+  },
+  {
+    "pair": 5,
+    "offset": 0,
+    "change": "bass_low_down",
+    "fix": "bass_low_up",
+    "peak_dbfs": -9.25,
+    "reference_rms": -28.26,
+    "modified_rms": -28.2,
+    "sha256": "8ccebbe7d3c032db92957bba1422a61d8ccd9bc2d675921c7e8c3304c754e442"
+  },
+  {
+    "pair": 6,
+    "offset": 5,
+    "change": "none",
+    "fix": "none",
+    "peak_dbfs": -9.18,
+    "reference_rms": -28.3,
+    "modified_rms": -28.3,
+    "sha256": "f99d66518a16cb7b6de39f64e26dc4289782efcb303aa1f02c1cda6d019aec24"
+  },
+  {
+    "pair": 7,
+    "offset": 0,
+    "change": "none",
+    "fix": "none",
+    "peak_dbfs": -9.39,
+    "reference_rms": -28.26,
+    "modified_rms": -28.26,
+    "sha256": "1e7d2d13feb7468753954a6e02d85667716e6f257d256d8644b65e48ff59bfaa"
+  },
+  {
+    "pair": 8,
+    "offset": 5,
+    "change": "drums_level_up",
+    "fix": "drums_level_down",
+    "peak_dbfs": -3.55,
+    "reference_rms": -28.3,
+    "modified_rms": -25.75,
+    "sha256": "121e0047b60d28cbea1c6f03abcebf87fc4cd5f10b38f91bca5257b723b3f5a8"
+  },
+  {
+    "pair": 9,
+    "offset": 0,
+    "change": "drums_high_up",
+    "fix": "drums_high_down",
+    "peak_dbfs": -9.09,
+    "reference_rms": -28.26,
+    "modified_rms": -28.26,
+    "sha256": "fbdfa17e886ab5b9a9224b55a65bdaa04d53b22ce440b2bd3f583c60537fe81d"
+  },
+  {
+    "pair": 10,
+    "offset": 10,
+    "change": "drums_high_down",
+    "fix": "drums_high_up",
+    "peak_dbfs": -10.55,
+    "reference_rms": -28.35,
+    "modified_rms": -28.35,
+    "sha256": "a4a7309d9b5154136fee5db4f44dd4fdd2fa92c7979e27ff4038069ede1fa303"
+  },
+  {
+    "pair": 11,
+    "offset": 15,
+    "change": "none",
+    "fix": "none",
+    "peak_dbfs": -10.66,
+    "reference_rms": -28.27,
+    "modified_rms": -28.27,
+    "sha256": "f576b39f1100c6213ca6c0ac77ec840a8cdacfb3d3a7689b2080ddcd2fe50052"
+  },
+  {
+    "pair": 12,
+    "offset": 10,
+    "change": "drums_level_down",
+    "fix": "drums_level_up",
+    "peak_dbfs": -10.55,
+    "reference_rms": -28.35,
+    "modified_rms": -29.34,
+    "sha256": "0cda46b6aac68821b0e8777b753461e8dafebc4238cedab533e0f91d087d4b10"
+  }
+]

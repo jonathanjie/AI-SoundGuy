@@ -1,0 +1,38 @@
+[
+  {
+    "clip": 1,
+    "actual": "bass",
+    "offset": 5,
+    "sha256": "5474c0b4de27892336c0f31447bbe9ef37f13f45549ded16727c3a596744031f"
+  },
+  {
+    "clip": 2,
+    "actual": "drums",
+    "offset": 0,
+    "sha256": "934205aef28d6c6fa3a4ccac6eac1204c6423fa2b1da9e7180cb5de02cbab234"
+  },
+  {
+    "clip": 3,
+    "actual": "drums",
+    "offset": 10,
+    "sha256": "0c3b57e9a4ef67268fbc67d43dd06f0458f968d733bdbeea357800fe7dfa0969"
+  },
+  {
+    "clip": 4,
+    "actual": "bass",
+    "offset": 0,
+    "sha256": "c58bac75a79a73c0f4c1116465f0d8dc05459a4f99302b9f3518e26f50335dca"
+  },
+  {
+    "clip": 5,
+    "actual": "bass",
+    "offset": 10,
+    "sha256": "7bc04adbbd3642269d09cf1a882faef0758f6e440b629e23047d6fbd6b48dca3"
+  },
+  {
+    "clip": 6,
+    "actual": "drums",
+    "offset": 5,
+    "sha256": "cfe6778fb637902f594f63b20440c39e5ab792fcb41ccfe65e249cb3c2516cd0"
+  }
+]

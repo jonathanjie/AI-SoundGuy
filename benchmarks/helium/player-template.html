@@ -1,0 +1,1770 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob: data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>AI-SoundGuy · Helium and channel measurements</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c1116;
+        --panel: #151c23;
+        --hover: #23303c;
+        --edge: #303a45;
+        --fg: #f2f5f8;
+        --muted: #a9b6c3;
+        --teal: #70e8bf;
+        --a: #88ccff;
+        --b: #ffc27a;
+        --pink: #ffa993;
+        --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3.7vw, 46px);
+        line-height: 1.09;
+        letter-spacing: -0.048em;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.035em;
+        line-height: 1.35;
+      }
+      h3 {
+        font-size: 16px;
+        letter-spacing: -0.025em;
+      }
+      p {
+        color: var(--muted);
+        max-width: 97ch;
+      }
+      strong {
+        color: var(--fg);
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        background: #13191f;
+      }
+      header > div,
+      main,
+      footer {
+        width: calc(100% - 64px);
+        max-width: 1192px;
+        margin: auto;
+      }
+      header > div,
+      .flex,
+      .row,
+      .tabs,
+      .bar,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header > div {
+        height: 59px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+      }
+      .push {
+        margin-left: auto;
+      }
+      .spacer {
+        height: 18px;
+        width: 1px;
+        background: var(--edge);
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--fg);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: #212c36;
+        border: 1px solid #354351;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 12px;
+      }
+      button:hover,
+      select:hover {
+        background: #314150;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--a);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.46;
+      }
+      button:active {
+        filter: brightness(0.95);
+      }
+      button svg {
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+      .muted,
+      .hint {
+        color: var(--muted);
+      }
+      .hint {
+        font-size: 13px;
+      }
+      .eyebrow,
+      .caps,
+      th,
+      .mono {
+        font: 600 11px/1.35 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        color: var(--muted);
+      }
+      .eyebrow {
+        color: var(--teal);
+        margin-bottom: 12px;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--teal);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .status:before {
+        content: '';
+        background: currentColor;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+      .intro {
+        padding: 31px 0 22px;
+      }
+      .intro p {
+        margin-top: 10px;
+        font-size: 16px;
+        max-width: 96ch;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card,
+      .panel,
+      details {
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+      .card {
+        padding: 16px 18px;
+      }
+      .card.main {
+        background: #132524;
+        border-color: #325849;
+      }
+      .card .score {
+        font: 600 32px/1.3 var(--mono);
+        letter-spacing: -1.65px;
+      }
+      .card .score small {
+        font-size: 20px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .card h3 {
+        margin-bottom: 3px;
+      }
+      .card .hint {
+        margin-top: 3px;
+      }
+      .card .row {
+        gap: 7px;
+        justify-content: space-between;
+      }
+      .substat {
+        font-size: 12px;
+        color: var(--muted);
+        max-width: 165px;
+        text-align: right;
+      }
+      .good {
+        color: var(--teal);
+      }
+      .bad {
+        color: var(--pink);
+      }
+      .a {
+        color: var(--a);
+      }
+      .b {
+        color: var(--b);
+      }
+      .neutral {
+        color: var(--muted);
+      }
+      #partial {
+        border: 1px solid #71553c;
+        background: #30261d;
+        color: #ffcb8b;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin: 14px 0 0;
+        font-size: 14px;
+      }
+      .bar {
+        padding: 26px 0 12px;
+      }
+      .navbuttons {
+        display: flex;
+        gap: 6px;
+      }
+      .navbuttons button {
+        padding: 6px 10px;
+      }
+      #pair {
+        min-width: 116px;
+        padding: 6px 9px;
+        background: #1a222a;
+      }
+      #switches {
+        display: flex;
+        gap: 4px;
+      }
+      #switches button {
+        border-radius: 5px;
+        background: transparent;
+        font: 13px var(--mono);
+        padding: 6px 8px;
+        border-color: transparent;
+        color: var(--muted);
+      }
+      #switches button:hover {
+        background: var(--hover);
+      }
+      #switches button[aria-pressed='true'] {
+        background: #253e3a;
+        border-color: #397963;
+        color: var(--teal);
+      }
+      #hide {
+        background: transparent;
+        border-color: var(--edge);
+        color: var(--muted);
+        font-size: 13px;
+        padding: 7px 12px;
+      }
+      #hide:hover {
+        background: var(--hover);
+      }
+      .desk {
+        display: grid;
+        grid-template-columns: 0.89fr 1.3fr;
+        gap: 13px;
+        align-items: stretch;
+      }
+      .panel {
+        min-width: 0;
+      }
+      .channels {
+        padding: 17px 0 11px;
+        overflow: hidden;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 17px 14px;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: 102px 1fr 56px 56px;
+        column-gap: 8px;
+        align-items: center;
+      }
+      .strip.labels {
+        color: var(--muted);
+        font: 11px var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 5px 17px 7px;
+      }
+      .strip .number,
+      .strip.labels span:nth-last-child(-n + 2) {
+        text-align: right;
+        font-family: var(--mono);
+      }
+      .strip.channel {
+        width: 100%;
+        padding: 10px 16px 10px 13px;
+        border-radius: 0;
+        border: 0;
+        border-left: 3px solid transparent;
+        background: none;
+        text-align: left;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .strip.channel:hover {
+        background: #1d2832;
+      }
+      .strip.channel:focus-visible {
+        outline-offset: -3px;
+      }
+      .strip.channel[aria-pressed='true'] {
+        background: #203b38;
+        border-left-color: var(--teal);
+      }
+      .strip.channel[aria-pressed='true'] .name {
+        color: var(--teal);
+      }
+      .name {
+        font-weight: 600;
+        color: var(--fg);
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .index {
+        font: 11px var(--mono);
+        color: #94a6b6;
+        display: inline-block;
+        min-width: 17px;
+      }
+      .strip .number {
+        font-size: 13px;
+        font-weight: 400;
+        color: #d8e1ea;
+      }
+      .channel[aria-pressed='true'] .number {
+        color: var(--fg);
+      }
+      .pairbars {
+        display: grid;
+        gap: 4px;
+      }
+      .pairbars > div {
+        height: 5px;
+        background: #2b3844;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .pairbars i {
+        display: block;
+        height: 100%;
+        background: var(--a);
+        border-radius: 2px;
+      }
+      .pairbars > div + div i {
+        background: var(--b);
+      }
+      #tracks .channel:first-child {
+        border-bottom: 1px solid var(--edge);
+        padding-bottom: 13px;
+        margin-bottom: 4px;
+      }
+      .channels > p {
+        margin: 10px 17px 0;
+        padding-top: 11px;
+        border-top: 1px solid var(--edge);
+      }
+      .listen {
+        padding: 17px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .listen .head {
+        margin: 0;
+      }
+      .wave {
+        border-radius: 8px;
+        background: #0e151b;
+        overflow: hidden;
+        padding: 8px 10px;
+        border: 1px solid #2b3741;
+      }
+      canvas {
+        width: 100%;
+        height: 100px;
+        display: block;
+        cursor: crosshair;
+      }
+      .time {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font: 11px var(--mono);
+        padding: 2px 0 0;
+      }
+      .transport {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #play {
+        background: var(--teal);
+        color: #09221b;
+        border-color: var(--teal);
+        min-width: 90px;
+      }
+      #play:hover {
+        background: #a1f8dd;
+      }
+      .tabs {
+        gap: 3px;
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid var(--edge);
+        background: #0e151b;
+        flex-wrap: nowrap;
+      }
+      .tabs button {
+        background: none;
+        border: 1px solid transparent;
+        padding: 5px 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tabs button:hover {
+        background: var(--hover);
+      }
+      #ref[aria-pressed='true'] {
+        color: var(--a);
+        background: #213949;
+      }
+      #test[aria-pressed='true'] {
+        color: var(--b);
+        background: #483525;
+      }
+      #diff[aria-pressed='true'] {
+        color: var(--teal);
+        background: #1e3b34;
+      }
+      .sound {
+        gap: 7px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input[type='range'] {
+        width: 94px;
+        accent-color: var(--teal);
+      }
+      input[type='checkbox'] {
+        accent-color: var(--teal);
+        margin: 0;
+        vertical-align: middle;
+      }
+      #stamp {
+        font: 12px var(--mono);
+        color: var(--muted);
+      }
+      .readouts {
+        border-top: 1px solid var(--edge);
+        padding-top: 12px;
+        margin-top: 1px;
+      }
+      .readouts h3 {
+        font-size: 14px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        text-align: left;
+        line-height: 1.4;
+      }
+      th {
+        font-size: 10px;
+        letter-spacing: 0.8px;
+      }
+      .levels {
+        font: 13px var(--mono);
+        margin: 4px 0 0;
+        table-layout: fixed;
+      }
+      .levels td,
+      .levels th {
+        padding: 5px 2px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .levels tr > *:first-child {
+        text-align: left;
+        width: 45px;
+      }
+      .levels th {
+        font: 12px var(--mono);
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--muted);
+      }
+      .levels tr:last-child {
+        border-top: 1px solid var(--edge);
+      }
+      .listen .hint {
+        font-size: 12.5px;
+      }
+      .decision {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 16px 0;
+        margin-top: 13px;
+      }
+      .decision > div {
+        padding: 0 16px;
+        border-left: 1px solid var(--edge);
+      }
+      .decision > div:first-child {
+        border: none;
+      }
+      .decision .caps {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 10px;
+      }
+      .decision strong {
+        font-size: 14px;
+      }
+      .compare,
+      .why {
+        margin-top: 21px;
+        padding: 18px 0 0;
+        overflow: hidden;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      #cases th {
+        background: #0e161c;
+        padding: 10px 13px;
+      }
+      #cases td {
+        padding: 10px 13px;
+        font-size: 14px;
+      }
+      #cases tr {
+        border-top: 1px solid #2b3640;
+      }
+      #cases tbody tr {
+        cursor: pointer;
+      }
+      #cases tbody tr:hover {
+        background: var(--hover);
+      }
+      #cases tbody tr[aria-current='true'] {
+        background: #203734;
+        box-shadow: inset 3px 0 var(--teal);
+      }
+      #cases td:last-child,
+      #cases th:last-child {
+        white-space: nowrap;
+        text-align: right;
+        padding-right: 18px;
+      }
+      #cases button {
+        font: 600 13px var(--mono);
+        padding: 4px 8px;
+      }
+      #cases td:first-child,
+      #cases th:first-child {
+        padding-left: 17px;
+        width: 66px;
+      }
+      .why {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        padding: 20px;
+      }
+      .why h3 {
+        margin-bottom: 6px;
+      }
+      .why p + p {
+        margin-top: 10px;
+      }
+      .why p {
+        font-size: 14px;
+      }
+      details {
+        margin-top: 14px;
+        padding: 15px 18px;
+        background: #11181f;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      details pre {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font: 13px/1.6 var(--mono);
+        color: var(--muted);
+      }
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 20px 0 27px;
+      }
+      footer a {
+        white-space: nowrap;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1100px) {
+        header > div,
+        main,
+        footer {
+          width: calc(100% - 40px);
+        }
+        .strip {
+          grid-template-columns: 91px 1fr 48px 48px;
+          gap: 7px;
+        }
+        .substat {
+          max-width: none;
+          text-align: left;
+        }
+        .card .row {
+          display: block;
+        }
+        .card .hint {
+          font-size: 12.5px;
+        }
+        .levels {
+          font-size: 12px;
+        }
+        .tabs button {
+          padding: 5px 7px;
+        }
+        .sound.push {
+          margin-left: 0;
+        }
+        .listen {
+          gap: 9px;
+        }
+        .levels th {
+          font-size: 11px;
+        }
+        .head .hint {
+          font-size: 12px;
+        }
+        #switches button {
+          padding: 5px 6px;
+        }
+      }
+      @media (max-width: 920px) {
+        .desk {
+          grid-template-columns: 1fr;
+        }
+        .listen {
+          grid-row: 1;
+        }
+        .strip {
+          grid-template-columns: 108px 1fr 60px 60px;
+        }
+        .strip.channel {
+          padding-top: 7px;
+          padding-bottom: 7px;
+        }
+        .levels {
+          font-size: 13px;
+        }
+        .levels th {
+          font-size: 12px;
+        }
+        .card {
+          padding: 13px;
+        }
+        .card h3 {
+          font-size: 15px;
+        }
+        #switches {
+          display: none;
+        }
+        .decision {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 13px;
+        }
+        .decision > div:nth-child(3) {
+          border: none;
+        }
+        .intro p {
+          font-size: 15px;
+        }
+        .why {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .sound.push {
+          margin-left: auto;
+        }
+        #cases td {
+          font-size: 13px;
+          padding: 9px 8px;
+        }
+        #cases th {
+          padding: 9px 8px;
+        }
+      }
+      @media (max-width: 660px) {
+        header > div,
+        main,
+        footer {
+          width: calc(100% - 28px);
+        }
+        header > div {
+          height: 52px;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .spacer,
+        .branding {
+          display: none;
+        }
+        .intro {
+          padding: 21px 0 16px;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .card {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          padding: 10px 13px;
+          gap: 1px 5px;
+        }
+        .card .row {
+          grid-column: 2;
+          grid-row: 1/3;
+        }
+        .card .score {
+          font-size: 24px;
+        }
+        .card .score small {
+          font-size: 17px;
+        }
+        .card h3 {
+          margin: 0;
+        }
+        .card .substat {
+          display: none;
+        }
+        .card .hint {
+          margin: 0;
+          font-size: 12px;
+        }
+        .bar {
+          padding-top: 18px;
+        }
+        .listen {
+          padding: 13px;
+          gap: 9px;
+        }
+        .head h2 {
+          font-size: 18px;
+        }
+        .head .hint {
+          font-size: 11px;
+        }
+        .strip {
+          grid-template-columns: 86px 1fr 46px 46px;
+        }
+        .strip.labels {
+          padding: 6px 13px;
+        }
+        .strip.channel {
+          padding: 9px 13px 9px 10px;
+          font-size: 13px;
+        }
+        .strip .number {
+          font-size: 12px;
+        }
+        .pairbars {
+          gap: 3px;
+        }
+        .head {
+          margin: 0 13px 11px;
+        }
+        .transport {
+          gap: 7px;
+        }
+        .tabs button {
+          font-size: 12px;
+          padding: 6px 8px;
+        }
+        .sound.push {
+          width: 100%;
+        }
+        #play {
+          min-width: 70px;
+          padding: 8px 10px;
+        }
+        canvas {
+          height: 76px;
+        }
+        .levels {
+          font-size: 11px;
+          letter-spacing: -0.45px;
+        }
+        .levels th {
+          font-size: 10px;
+          letter-spacing: -0.2px;
+        }
+        .levels tr > *:first-child {
+          width: 18px;
+        }
+        .levels td,
+        .levels th {
+          padding: 6px 0;
+        }
+        .decision > div {
+          padding: 0 12px;
+        }
+        .decision strong {
+          font-size: 13px;
+        }
+        .decision .caps {
+          font-size: 9px;
+        }
+        .decision {
+          padding: 13px 0;
+        }
+        .compare {
+          margin-top: 16px;
+        }
+        .compare .head {
+          display: block;
+        }
+        .why {
+          padding: 14px;
+          margin-top: 15px;
+        }
+        #cases {
+          min-width: 715px;
+        }
+        .channels > p {
+          margin: 8px 13px 1px;
+          font-size: 12px;
+        }
+        footer {
+          gap: 12px;
+        }
+        .status {
+          font-size: 11px;
+        }
+        .hint {
+          font-size: 12px;
+        }
+        .bar {
+          gap: 7px;
+        }
+        #hide {
+          font-size: 12px;
+          padding: 7px 9px;
+        }
+        #pair {
+          min-width: 97px;
+        }
+        #stamp {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 390px) {
+        .levels {
+          font-size: 10px;
+        }
+        .levels th {
+          font-size: 9px;
+        }
+        .tabs button {
+          padding: 6px 5px;
+        }
+        .card h3 {
+          font-size: 14px;
+        }
+        .card .hint {
+          font-size: 11px;
+        }
+        .head .caps {
+          font-size: 9px;
+        }
+        .eyebrow {
+          letter-spacing: 0.6px;
+        }
+        .bar {
+          gap: 5px;
+        }
+        #pair {
+          font-size: 13px;
+        }
+        .navbuttons {
+          gap: 3px;
+        }
+        .navbuttons button {
+          padding: 6px 8px;
+        }
+        .intro h1 {
+          font-size: 27px;
+        }
+      }
+      @media (max-width: 720px) {
+        #cases {
+          min-width: 0;
+          display: block;
+        }
+        #cases thead {
+          display: none;
+        }
+        #cases tbody {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        #cases tbody tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          gap: 4px;
+          padding: 12px 15px;
+        }
+        #cases tbody tr:nth-child(odd) {
+          border-right: 1px solid var(--edge);
+        }
+        #cases td {
+          padding: 0;
+          font-size: 13px;
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          gap: 9px;
+          text-align: right;
+        }
+        #cases td:first-child {
+          grid-column: 1;
+          padding: 0;
+          width: auto;
+          grid-row: 1;
+          justify-content: flex-start;
+        }
+        #cases td:last-child {
+          grid-column: 2;
+          padding: 0;
+          grid-row: 1;
+        }
+        #cases td:nth-child(2):before {
+          content: 'Correct';
+        }
+        #cases td:nth-child(3):before {
+          content: 'Mix alone';
+        }
+        #cases td:nth-child(4):before {
+          content: 'Tracks + DSP';
+        }
+        #cases td:nth-child(5):before {
+          content: 'Local rule';
+        }
+        #cases td:before {
+          color: var(--muted);
+          white-space: nowrap;
+          font-size: 12px;
+        }
+        #cases button:before {
+          content: 'Pair ';
+        }
+      }
+      @media (max-width: 670px) {
+        #cases tbody {
+          grid-template-columns: 1fr;
+        }
+        #cases tbody tr:nth-child(odd) {
+          border-right: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg
+          aria-hidden="true"
+          width="27"
+          height="25"
+          viewBox="0 0 28 24"
+          fill="none"
+          stroke="#70e8bf"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M3 9v6M8 3v18M13 7v10M18 5v14M23 10v4" />
+        </svg>
+        <span class="brand">AI-SoundGuy</span><span class="spacer"></span
+        ><span class="hint branding">Reference matching experiment</span>
+        <span class="push status">Offline playback</span>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">12 comparisons &nbsp; / &nbsp; 8 synthetic channels &nbsp; / &nbsp; 24 kHz</div>
+        <h1>Do separate tracks and meters help Helium?</h1>
+        <p id="lead">
+          Compare the original full mix with each isolated instrument, then review the measurements and
+          corrections.
+        </p>
+      </section>
+      <section aria-label="Scores by method" id="cards" class="cards"></section>
+      <div id="partial" hidden></div>
+      <section class="bar" id="bar" aria-label="Choose comparison">
+        <select id="pair" aria-label="Selected pair"></select>
+        <div class="navbuttons">
+          <button id="prev" aria-label="Previous pair">←</button
+          ><button id="next" aria-label="Next pair">→</button>
+        </div>
+        <div id="switches" aria-label="Pairs"></div>
+        <button id="hide" class="push" aria-pressed="false">Hide answers</button>
+      </section>
+      <section class="desk">
+        <div class="panel channels">
+          <div class="head">
+            <h2>Solo a channel</h2>
+            <span class="hint">RMS · dBFS</span>
+          </div>
+          <div class="strip labels">
+            <span>Source</span><span>Level</span><span class="a">A</span><span class="b">B</span>
+          </div>
+          <div id="tracks"></div>
+          <p class="hint">
+            Choose a row to change what you hear. The two bars show the reference and test levels at a fixed
+            scale from −60 to 0 dBFS.
+          </p>
+        </div>
+        <div class="panel listen">
+          <div class="head">
+            <h2 id="current" aria-live="polite">Full mix</h2>
+            <span id="stamp">0.00 / 4.00 s</span>
+          </div>
+          <div class="wave">
+            <canvas
+              id="waveform"
+              aria-label="Four-second waveform. Click to seek or use the left and right arrows."
+              tabindex="0"
+              role="slider"
+              aria-valuenow="0"
+              aria-valuemin="0"
+              aria-valuemax="4"
+            ></canvas>
+            <div class="time"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span></div>
+          </div>
+          <div class="transport">
+            <button id="play">Play</button>
+            <div class="tabs" role="group" aria-label="Playback source">
+              <button id="ref" data-mode="a" aria-pressed="true">A · Ref</button
+              ><button id="test" data-mode="b" aria-pressed="false">B · Test</button
+              ><button id="diff" data-mode="d" aria-pressed="false">B − A</button>
+            </div>
+            <div class="sound flex push">
+              <label for="volume">Volume</label
+              ><input type="range" min="0" max="100" value="55" id="volume" aria-label="Volume" /><label
+                class="push"
+                ><input type="checkbox" id="loop" checked /> Loop</label
+              >
+            </div>
+          </div>
+          <p id="advice" class="hint">
+            Switch A and B at the same point in the music. B − A plays only the sample difference.
+          </p>
+          <div class="readouts">
+            <div class="row">
+              <h3>Signal measurements</h3>
+              <span class="hint push">dBFS · bands in Hz</span>
+            </div>
+            <table class="levels" aria-label="Levels on selected channel">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>RMS</th>
+                  <th>Peak</th>
+                  <th>20–120</th>
+                  <th>120–500</th>
+                  <th>500–4k</th>
+                  <th>4k–12k</th>
+                </tr>
+              </thead>
+              <tbody id="levels"></tbody>
+            </table>
+          </div>
+          <p id="clue" class="hint"></p>
+        </div>
+      </section>
+      <section class="panel decision" id="verdict" aria-label="Answers for this pair"></section>
+      <section class="panel compare" id="board">
+        <div class="head">
+          <h2>All 12 comparisons</h2>
+          <span class="hint">Select a pair to listen. Times include upload.</span>
+        </div>
+        <div class="scroll">
+          <table id="cases" aria-label="Predictions for every pair">
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Correct action</th>
+                <th>Helium · mix</th>
+                <th>Helium · tracks + DSP</th>
+                <th>Local rule</th>
+                <th>New time</th>
+              </tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel why">
+        <div>
+          <h3>What this tells us</h3>
+          <p id="takeaway"></p>
+          <p>
+            The test used the same performance twice, with at most one known kind of edit. It measures the
+            ability to undo an edit. A real performance adds timing, dynamics, room sound and musical judgment.
+          </p>
+        </div>
+        <div>
+          <h3>Time and cost</h3>
+          <p id="timing"></p>
+          <p id="cost"></p>
+        </div>
+      </section>
+      <details>
+        <summary>How we made and scored the recordings</summary>
+        <p>
+          A is the reference. B is the same four seconds with one edit or no change. The eight changes cover the
+          bass and the snare / hi-hat channel. Faders move ±6 dB. The 120 Hz bass low shelf or 4 kHz drum high
+          shelf moves ±9 dB before matching the affected channel’s RMS to its original value. The four controls
+          are bit-identical. Each answer must name the right channel, control and corrective direction, or hold
+          when identical.
+        </p>
+        <p>
+          Each new request contains the original combined WAV and eight channel WAVs. Each file includes four
+          seconds of A, a quarter-second silence and four seconds of B. The player removes that gap so you can
+          switch at any point in the passage. The waveforms share a scale within each selected track. Silence
+          under B − A means the aligned samples cancel. Start with a low playback volume.
+        </p>
+        <p>
+          We measured RMS, sample peak and four frequency bands directly from each 16-bit recording. Each value
+          is in dBFS and rounded to 0.1 dB. The last row shows B minus A in dB. The model received only the A
+          and B numbers, labeled recordings and the question. It received no edit history, knob positions,
+          earlier model answers or ground truth.
+        </p>
+        <p>
+          The same Gemini Helium model used low thinking, temperature zero and the same ten possible answers.
+          Each pair had its own request. The original scores are from the earlier full-mix run. The local
+          comparison rule recognizes these two control types by checking broadband changes and the balance
+          between neighboring bands. It uses the same meter values and no neural network. It was designed for
+          this restricted test.
+        </p>
+        <p id="attemptNote"></p>
+        <p>
+          Timing starts after all inputs are ready and ends at the HTTP reply. It excludes listening,
+          reconstruction, other local processing and quota waits. Cost estimates use $1.50 per million uncached
+          input tokens and $7.50 per million output tokens including thinking. Free-tier charges can be zero.
+          The report does not read any billing account.
+        </p>
+      </details>
+      <details>
+        <summary>Exact Helium question and measurements for this pair</summary>
+        <pre id="prompt"></pre>
+      </details>
+    </main>
+    <footer>
+      <span>20 Dec 2026 · All audio is embedded. No microphone, key or console required.</span
+      ><a class="push" href="https://aistudio.google.com/docs/pricing#gemini-helium">List prices</a
+      ><a href="https://github.com/jonathanjie/AI-SoundGuy/tree/3332b6f51b9d4d426e3373293a20a3bad1fe92c9"
+        >AI-SoundGuy source</a
+      >
+    </footer>
+    <script>
+      'use strict'
+      const data = __DATA__
+      const $ = (id) => document.getElementById(id)
+      const s = data.s
+      const esc = (str) =>
+        String(str).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        )
+      const two = (i) => String(i).padStart(2, '0')
+      const trackName = (name) => (name === 'Mix' ? 'Full mix' : name)
+      const pct = (n) => Math.min(100, Math.max(0, ((n + 60) * 100) / 60)).toFixed(2) + '%'
+      const num = (x) => x.toFixed(1).replace('-', '−')
+      const money = (x) => '$' + x.toFixed(2)
+      const timing = (x) => (Math.round((x + 1e-9) * 100) / 100).toFixed(2) + ' s'
+      const pairText = (r) => 'Pair ' + two(r.pair)
+      const short = (r) => (r.n ? r.correct + '/' + r.n : '—')
+      const methods = [
+        ['mix_only', 'Helium · full mix', 'bad'],
+        ['channels_and_dsp', 'Helium · tracks + DSP', 'good'],
+        ['dsp_rule', 'Local meter rule', 'a'],
+      ]
+      const judge = (value) => (value === true ? 'good' : value === false ? 'bad' : 'neutral')
+      let index = 0,
+        track = 0,
+        mode = 'a',
+        hidden = false
+      const row = () => data.rows[index]
+      const selected = () => row().tracks[track]
+      function summary() {
+        const old = s.mix_only,
+          fresh = s.channels_and_dsp,
+          both = s.paired
+        $('lead').innerHTML =
+          fresh.n === 12
+            ? 'Helium chose the right action on <strong>' +
+              short(fresh) +
+              '</strong> pairs with all eight individual tracks and signal measurements, compared with <strong>' +
+              short(old) +
+              '</strong> with the full mix alone. The local rule matched <strong>' +
+              short(s.dsp_rule) +
+              '</strong>.'
+            : 'Listen to the original mixes and the tracks behind them. See how isolated audio and signal measurements change the advice.'
+        $('partial').hidden = fresh.n === 12
+        $('partial').textContent =
+          'Partial run · ' +
+          fresh.n +
+          ' of 12 new model comparisons recorded. Unscored pairs are excluded. No calls are scheduled.'
+        $('cards').innerHTML = methods
+          .map(([key, title, tone]) => {
+            const m = s[key]
+            const side =
+              key === 'dsp_rule'
+                ? 'Purpose-built for this test'
+                : m.n
+                  ? timing(m.median_s) + (m.n === 1 ? ' · one call' : ' median')
+                  : 'Awaiting results'
+            return (
+              '<div class="card ' +
+              (key === 'channels_and_dsp' ? 'main' : '') +
+              '"><h3>' +
+              title +
+              '</h3><div class="row"><div class="score ' +
+              tone +
+              '">' +
+              m.correct +
+              ' <small>/ ' +
+              m.n +
+              '</small></div><span class="substat">' +
+              side +
+              '</span></div><div class="hint">Faders ' +
+              short(m.level) +
+              ' &nbsp;·&nbsp; EQ ' +
+              short(m.EQ) +
+              ' &nbsp;·&nbsp; Holds ' +
+              short(m.control) +
+              '</div></div>'
+            )
+          })
+          .join('')
+        $('takeaway').textContent =
+          (fresh.n === 12
+            ? 'Of the 12 pairs, ' +
+              both.improved +
+              ' improved, ' +
+              both.regressed +
+              ' regressed and ' +
+              both.same_result +
+              ' kept the same result. '
+            : 'The daily quota interrupted the combined test. One response cannot establish an improvement. ') +
+          'A simple rule also has enough information to solve all 12. Giving the model both tracks and measurements together leaves their separate contributions unknown.'
+        $('timing').textContent =
+          'The original median was ' +
+          timing(old.median_s) +
+          '. ' +
+          (fresh.n
+            ? fresh.n === 1
+              ? 'The first new request took ' + timing(fresh.median_s) + '. '
+              : 'The new median was ' + timing(fresh.median_s) + ' across ' + fresh.n + ' first attempts. '
+            : '') +
+          'Both start once the audio is ready.'
+        $('cost').textContent = fresh.n
+          ? 'At paid list prices, the recorded new usage totals $' +
+            fresh.all.list_usd.toFixed(6) +
+            '. One check every 30 seconds at this average first-attempt cost would be about ' +
+            money(fresh.per_hour_usd_at_30s) +
+            '/hour, compared with ' +
+            money(old.per_hour_usd_at_30s) +
+            '/hour for the full mix alone.'
+          : 'No new usage recorded.'
+        $('attemptNote').textContent =
+          'The mix-only run retried one truncated response. ' +
+          (fresh.n
+            ? fresh.n === 1
+              ? 'The first new response has been recorded. '
+              : 'The new run has ' +
+                fresh.all.attempts +
+                ' recorded responses for ' +
+                fresh.n +
+                ' examples. ' +
+                fresh.first_correct +
+                ' first attempts were correct. '
+            : '') +
+          'The scores use a complete retry when an initial answer reached the token limit. An asterisk marks these cases. The table shows the first request time. Costs include recorded retries. Quota rejections are excluded.'
+      }
+      const RATE = 24000,
+        LENGTH = 4 * RATE,
+        cache = new Map()
+      let ctx,
+        master,
+        startTime = 0,
+        playHead = 0,
+        isPlaying = false,
+        parts = [],
+        frame = 0,
+        generation = 0,
+        peaks = []
+      function floats(id) {
+        if (!cache.has(id)) {
+          const src = atob(data.audio[id]),
+            v = new Float32Array(LENGTH)
+          if (src.length !== 2 * LENGTH) throw new Error('Unexpected audio length')
+          for (let k = 0; k < LENGTH; k++) {
+            let sample = src.charCodeAt(2 * k) + (src.charCodeAt(2 * k + 1) << 8)
+            if (sample >= 32768) sample -= 65536
+            v[k] = sample / 32768
+          }
+          cache.set(id, v)
+        }
+        return cache.get(id)
+      }
+      function mono(t, sourceMode) {
+        const a = floats(t.audio[0]),
+          b = floats(t.audio[1])
+        if (sourceMode === 'd') return Float32Array.from(b, (v, k) => v - a[k])
+        return sourceMode === 'a' ? a : b
+      }
+      function makePeaks() {
+        const w = $('waveform').clientWidth
+        const a = mono(selected(), 'a'),
+          b = mono(selected(), 'b'),
+          src = mono(selected(), mode)
+        let max = 0
+        for (let j = 0; j < LENGTH; j++) max = Math.max(max, Math.abs(a[j]), Math.abs(b[j]), Math.abs(src[j]))
+        peaks = []
+        for (let x = 0; x < w; x += 3) {
+          let p = 0
+          const end = Math.min(LENGTH, Math.floor(((x + 3) * LENGTH) / w))
+          for (let k = Math.floor((x * LENGTH) / w); k < end; k++) p = Math.max(p, Math.abs(src[k]))
+          peaks.push(Math.sqrt(p / Math.max(0.00001, max)))
+        }
+      }
+      function paint(t) {
+        const cv = $('waveform'),
+          g = cv.getContext('2d'),
+          w = cv.clientWidth,
+          h = cv.clientHeight,
+          scale = window.devicePixelRatio || 1
+        if (cv.width !== Math.round(w * scale) || cv.height !== Math.round(h * scale)) {
+          cv.width = Math.round(w * scale)
+          cv.height = Math.round(h * scale)
+        }
+        g.setTransform(scale, 0, 0, scale, 0, 0)
+        g.clearRect(0, 0, w, h)
+        g.fillStyle = '#2a3843'
+        for (let k = 1; k <= 3; k++) g.fillRect((k * w) / 4, 0, 1, h)
+        g.fillStyle = mode === 'a' ? '#88ccff' : mode === 'b' ? '#ffc27a' : '#70e8bf'
+        const p = (t / 4) * w
+        for (let j = 0; j < peaks.length; j++) {
+          const amp = Math.max(1, peaks[j] * h * 0.94)
+          g.globalAlpha = j * 3 < p ? 0.43 : 0.93
+          g.fillRect(j * 3, (h - amp) / 2, 2, amp)
+        }
+        g.globalAlpha = 1
+        g.fillStyle = '#f5f6f6'
+        g.fillRect(Math.min(w - 1, p), 0, 1.7, h)
+        cv.setAttribute('aria-valuenow', t.toFixed(2))
+        $('stamp').textContent = t.toFixed(2) + ' / 4.00 s'
+      }
+      function timeNow() {
+        if (!isPlaying) return playHead
+        const sec = Math.max(0, ctx.currentTime - startTime)
+        return $('loop').checked ? sec % 4 : Math.min(4, sec)
+      }
+      function stop(reset = true) {
+        generation++
+        cancelAnimationFrame(frame)
+        playHead = reset ? 0 : timeNow()
+        isPlaying = false
+        for (const part of parts) {
+          part.node.onended = null
+          try {
+            part.node.stop()
+          } catch (_) {}
+          part.node.disconnect()
+          part.gain.disconnect()
+        }
+        parts = []
+        $('play').textContent = 'Play'
+        $('play').setAttribute('aria-pressed', 'false')
+        paint(playHead)
+      }
+      function gainFor(channel, side) {
+        if (channel !== track) return 0
+        if (mode === 'd') return side === 0 ? -1 : 1
+        return side === (mode === 'a' ? 0 : 1) ? 1 : 0
+      }
+      function route() {
+        if (!isPlaying) return
+        const at = ctx.currentTime
+        for (const part of parts) {
+          const v = gainFor(part.channel, part.side)
+          part.gain.gain.setTargetAtTime(v, at, 0.003)
+        }
+      }
+      async function play() {
+        if (isPlaying) {
+          stop(false)
+          return
+        }
+        const ticket = ++generation
+        try {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)()
+            master = ctx.createGain()
+            master.connect(ctx.destination)
+          }
+          await ctx.resume()
+          if (ticket !== generation) return
+          master.gain.value = Number($('volume').value) / 100
+          if (playHead >= 3.999) playHead = 0
+          const list = []
+          for (let channel = 0; channel < 9; channel++) {
+            for (let side = 0; side < 2; side++) {
+              const node = ctx.createBufferSource(),
+                buf = ctx.createBuffer(1, LENGTH, RATE),
+                gain = ctx.createGain()
+              buf.copyToChannel(floats(row().tracks[channel].audio[side]), 0)
+              node.buffer = buf
+              node.loop = $('loop').checked
+              node.connect(gain)
+              gain.connect(master)
+              gain.gain.value = gainFor(channel, side)
+              list.push({ node, gain, channel, side })
+            }
+          }
+          parts = list
+          const at = ctx.currentTime + 0.015
+          startTime = at - playHead
+          parts[0].node.onended = () => {
+            if (generation === ticket) stop()
+          }
+          for (const part of parts) part.node.start(at, playHead)
+          isPlaying = true
+          $('play').textContent = 'Pause'
+          $('play').setAttribute('aria-pressed', 'true')
+          function draw() {
+            if (ticket !== generation || !isPlaying) return
+            paint(timeNow())
+            frame = requestAnimationFrame(draw)
+          }
+          draw()
+        } catch (e) {
+          stop()
+          $('advice').textContent =
+            'This viewer cannot play Web Audio. Save the HTML and open it in a modern browser.'
+        }
+      }
+      function seek(t) {
+        const restart = isPlaying
+        stop()
+        playHead = Math.max(0, Math.min(t, 3.999))
+        paint(playHead)
+        if (restart) play()
+      }
+      function setMode(m) {
+        mode = m
+        document
+          .querySelectorAll('[data-mode]')
+          .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.mode === mode)))
+        $('advice').textContent =
+          mode === 'd'
+            ? 'B − A cancels identical samples. Silence is expected for an unchanged track.'
+            : 'Switch A and B at the same point in the music. B − A plays only the sample difference.'
+        route()
+        makePeaks()
+        paint(timeNow())
+      }
+      function measurements() {
+        const t = selected(),
+          diff = t.b.map((v, i) => Math.round(10 * (v - t.a[i])) / 10)
+        function line(name, cls, xs, isDelta = false) {
+          return (
+            '<tr><th class="' +
+            cls +
+            '">' +
+            name +
+            '</th>' +
+            xs
+              .map(
+                (v) =>
+                  '<td class="' +
+                  (isDelta ? (v < 0 ? 'a' : v > 0 ? 'b' : 'muted') : '') +
+                  '">' +
+                  (isDelta && v > 0 ? '+' : '') +
+                  num(v) +
+                  '</td>',
+              )
+              .join('') +
+            '</tr>'
+          )
+        }
+        $('levels').innerHTML = line('A', 'a', t.a) + line('B', 'b', t.b) + line('Δ', 'good', diff, true)
+        $('clue').textContent = hidden
+          ? 'Δ is the change from A to B in decibels.'
+          : 'Δ shows B minus A. RMS measures overall level. The four bands show how that level is distributed across frequencies.'
+      }
+      function pickTrack(i) {
+        track = i
+        document
+          .querySelectorAll('[data-track]')
+          .forEach((btn) => btn.setAttribute('aria-pressed', String(+btn.dataset.track === i)))
+        $('current').textContent = trackName(selected().name)
+        measurements()
+        route()
+        makePeaks()
+        paint(timeNow())
+      }
+      function channelRows() {
+        $('tracks').innerHTML = row()
+          .tracks.map(
+            (t, i) =>
+              '<button data-track="' +
+              i +
+              '" class="strip channel" aria-label="Listen to ' +
+              trackName(t.name) +
+              '">' +
+              '<span class="name"><span class="index">' +
+              (i === 0 ? 'Σ' : two(i)) +
+              '</span>' +
+              trackName(t.name) +
+              '</span>' +
+              '<span class="pairbars"><div><i style="width:' +
+              pct(t.a[0]) +
+              '"></i></div><div><i style="width:' +
+              pct(t.b[0]) +
+              '"></i></div></span>' +
+              '<span class="number">' +
+              num(t.a[0]) +
+              '</span><span class="number">' +
+              num(t.b[0]) +
+              '</span></button>',
+          )
+          .join('')
+      }
+      function verdicts() {
+        $('verdict').hidden = hidden
+        $('board').hidden = hidden
+        if (hidden) return
+        const r = row()
+        $('verdict').innerHTML =
+          '<div><span class="caps">Correct action</span><strong>' +
+          esc(r.target_label) +
+          '</strong></div>' +
+          methods
+            .map(
+              ([key, name]) =>
+                '<div><span class="caps">' +
+                name +
+                '</span><strong class="' +
+                judge(r[key + '_correct']) +
+                '">' +
+                esc(r[key + '_label']) +
+                '</strong></div>',
+            )
+            .join('')
+        $('matrix').innerHTML = data.rows
+          .map(
+            (v, i) =>
+              '<tr data-row="' +
+              i +
+              '" aria-current="' +
+              (i === index) +
+              '"><td><button aria-label="Listen to pair ' +
+              v.pair +
+              '">' +
+              two(v.pair) +
+              '</button></td><td>' +
+              esc(v.target_label) +
+              '</td>' +
+              methods
+                .map(
+                  ([key]) =>
+                    '<td class="' +
+                    judge(v[key + '_correct']) +
+                    '">' +
+                    esc(v[key + '_label']) +
+                    (v[key + '_attempts'] > 1 ? '*' : '') +
+                    '</td>',
+                )
+                .join('') +
+              '<td class="muted">' +
+              (v.channels_and_dsp_first_s ? timing(v.channels_and_dsp_first_s) : '—') +
+              '</td></tr>',
+          )
+          .join('')
+      }
+      function pickPair(n) {
+        stop()
+        index = n
+        $('pair').value = String(n)
+        $('prev').disabled = n === 0
+        $('next').disabled = n === 11
+        document
+          .querySelectorAll('[data-pair]')
+          .forEach((btn) => btn.setAttribute('aria-pressed', String(+btn.dataset.pair === n)))
+        channelRows()
+        pickTrack(0)
+        setMode('a')
+        verdicts()
+        $('prompt').textContent =
+          data.prompt +
+          '\nTrack | A values | B values\n' +
+          row()
+            .tracks.map(
+              (t) =>
+                t.name +
+                ' | ' +
+                t.a.map((v) => v.toFixed(1)).join(' ') +
+                ' | ' +
+                t.b.map((v) => v.toFixed(1)).join(' '),
+            )
+            .join('\n')
+      }
+      $('switches').innerHTML = data.rows
+        .map(
+          (r, i) =>
+            '<button data-pair="' + i + '" aria-label="' + pairText(r) + '">' + two(r.pair) + '</button>',
+        )
+        .join('')
+      $('pair').innerHTML = data.rows
+        .map((r, i) => '<option value="' + i + '">' + pairText(r) + '</option>')
+        .join('')
+      $('pair').onchange = (e) => pickPair(+e.target.value)
+      $('prev').onclick = () => pickPair(index - 1)
+      $('next').onclick = () => pickPair(index + 1)
+      $('switches').onclick = (e) => {
+        const b = e.target.closest('[data-pair]')
+        if (b) pickPair(+b.dataset.pair)
+      }
+      $('tracks').onclick = (e) => {
+        const b = e.target.closest('[data-track]')
+        if (b) pickTrack(+b.dataset.track)
+      }
+      $('matrix').onclick = (e) => {
+        const tr = e.target.closest('[data-row]')
+        if (tr) {
+          pickPair(+tr.dataset.row)
+          $('bar').scrollIntoView({ block: 'start' })
+        }
+      }
+      $('hide').onclick = () => {
+        hidden = !hidden
+        $('hide').textContent = hidden ? 'Show answers' : 'Hide answers'
+        $('hide').setAttribute('aria-pressed', String(hidden))
+        verdicts()
+        measurements()
+      }
+      $('play').onclick = play
+      document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)))
+      $('volume').oninput = () => {
+        if (master) master.gain.setTargetAtTime(Number($('volume').value) / 100, ctx.currentTime, 0.012)
+      }
+      $('loop').onchange = () => {
+        if (!isPlaying) return
+        const offset = Math.max(0, ctx.currentTime - startTime) % 4
+        seek(offset)
+      }
+      $('waveform').onclick = (e) => seek((e.offsetX / $('waveform').clientWidth) * 4)
+      $('waveform').onkeydown = (e) => {
+        if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault()
+          seek(
+            e.key === 'Home' ? 0 : e.key === 'End' ? 3.97 : timeNow() + (e.key === 'ArrowLeft' ? -0.25 : 0.25),
+          )
+        }
+      }
+      window.addEventListener('resize', () => {
+        makePeaks()
+        paint(timeNow())
+      })
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop()
+      })
+      summary()
+      pickPair(0)
+    </script>
+  </body>
+</html>
