@@ -135,6 +135,23 @@ export function wav(samples: Float32Array, rate: number) {
   return out
 }
 
+// The Web Audio graph uses floating point and can exceed full scale. Preserve
+// waveform shape in the PCM16 model input. The desk and measured dBFS stay put.
+export function listeningClip(samples: Float32Array, rate: number) {
+  let peak = 0
+  for (const x of samples) peak = Math.max(peak, Math.abs(x))
+  if (!Number.isFinite(peak)) throw new Error('Invalid audio sample.')
+  if (peak <= 1) return { bytes: wav(samples, rate), trimDb: 0 }
+  const gain = 0.9 / peak
+  return {
+    bytes: wav(
+      samples.map((x) => x * gain),
+      rate,
+    ),
+    trimDb: round(20 * Math.log10(gain)),
+  }
+}
+
 // Use the browser resampler for whisper.cpp's mono 16 kHz WAV input.
 export async function voiceClip(snapshot: Snapshot) {
   const frames = Math.round((snapshot.samples.length * 16000) / snapshot.sampleRate)

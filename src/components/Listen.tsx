@@ -263,7 +263,9 @@ export function Listen({
           <div className="stats">
             <div>
               <small>Peak · dBFS</small>
-              <strong>{metrics.peak.toFixed(1)}</strong>
+              <strong className={metrics.peak >= 0 ? 'overload' : ''}>
+                {metrics.peak.toFixed(1)}
+              </strong>
             </div>
             <div>
               <small>RMS · dBFS</small>

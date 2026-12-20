@@ -208,11 +208,21 @@ export function Inspector({ desk, state, load }: Shared & { load: () => void }) 
                   type="range"
                   min={-9}
                   max={9}
-                  step={0.5}
+                  step={0.1}
                   value={ch[key]}
                   disabled={ch.bypass}
                   onPointerDown={() => desk.begin()}
-                  onKeyDown={() => desk.begin()}
+                  onKeyDown={(e) => {
+                    desk.begin()
+                    if (
+                      !e.shiftKey &&
+                      ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'].includes(e.key)
+                    ) {
+                      e.preventDefault()
+                      const delta = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.5 : 0.5
+                      change(key, round(clamp(ch[key] + delta, -9, 9)))
+                    }
+                  }}
                   onDoubleClick={() => {
                     desk.begin()
                     change(key, 0)

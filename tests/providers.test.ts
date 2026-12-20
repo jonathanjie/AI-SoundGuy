@@ -121,6 +121,7 @@ it('local multimodal is explicitly separate from the text provider', async () =>
         input_audio: { data: listen.audio, format: 'wav' },
       })
       expect(messages[1].content[1].text).not.toContain('Guitar')
+      expect(messages[1].content[1].text).toContain('"targetRanges":{"level":[-7,-3],"low":[-4,0]')
       return Response.json({ choices: [{ message: { content: JSON.stringify(reply) } }] })
     },
   )
@@ -145,4 +146,23 @@ it('Whisper dictation stays on loopback and accepts only the expected WAV', asyn
   expect(result.text).toBe('mute guitar')
   await expect(transcribe({ audio }, cfg, signal)).rejects.toThrow(/disabled/)
   await expect(transcribe({ audio: 'AA==' }, config, signal)).rejects.toThrow(/mono PCM/)
+})
+
+it('rejects truncated completions even with parseable content', async () => {
+  await expect(
+    ask(command, cfg, signal, async () =>
+      Response.json({
+        choices: [{ finish_reason: 'length', message: { content: JSON.stringify(reply) } }],
+      }),
+    ),
+  ).rejects.toThrow(/did not finish/)
+  await expect(
+    ask({ ...command, provider: 'gemini' }, cfg, signal, async () =>
+      Response.json({
+        candidates: [
+          { finishReason: 'MAX_TOKENS', content: { parts: [{ text: JSON.stringify(reply) }] } },
+        ],
+      }),
+    ),
+  ).rejects.toThrow(/did not finish/)
 })

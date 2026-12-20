@@ -14,6 +14,7 @@ function clean(s: string) {
   return s
     .toLowerCase()
     .replace(/[−–]/g, '-')
+    .replace(/[’‘]/g, "'")
     .replace(/\bminus\s+/g, '-')
     .replace(/\bplus\s+/g, '+')
     .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, (n) =>
@@ -38,6 +39,10 @@ export function localCommand(text: string, board: Channel[], selected: number): 
     return no(
       'Commands only affect virtual input strips. Use the separate SQ-6 link to preview the configured send.',
     )
+  if (
+    /\b(don't|dont|do not|never|not|without|no|shouldn't|shouldnt|won't|wouldn't|can't)\b/.test(s)
+  )
+    return no('I left the desk as it was. Ask for a positive action when ready.')
   if (/^(help|hi|hello|what can you do)$/.test(s)) return no(hints)
   if (/^(clear solos?|unsolo all|solo clear)$/.test(s)) {
     const changes = board
@@ -56,6 +61,14 @@ export function localCommand(text: string, board: Channel[], selected: number): 
   if (numbered) {
     ch = board[Number(numbered[1]) - 1]
     s = s.replace(numbered[0], ' ')
+    if (/\b(?:ch(?:annel)?|input|track)\s*#?\d+\b/.test(s)) return no('Name one channel at a time.')
+    if (
+      board.some(
+        (c) =>
+          c.id !== ch?.id && clean(c.name) && (' ' + s + ' ').includes(' ' + clean(c.name) + ' '),
+      )
+    )
+      return no('The channel number and name may disagree. Give one target.')
   } else {
     const names = board
       .map((c) => ({ c, name: clean(c.name) }))
@@ -128,7 +141,11 @@ export function localCommand(text: string, board: Channel[], selected: number): 
 // The UI must still require review for every model-generated chat edit.
 export function reviewModel(text: string, board: Channel[], selected: number, reply: Reply): Reply {
   const direct = localCommand(text, board, selected)
-  if (direct.message.startsWith('Commands only affect')) return direct
+  if (
+    direct.message.startsWith('Commands only affect') ||
+    direct.message.startsWith('I left the desk')
+  )
+    return direct
   if (/^(where\b|what\b|show\b|which\b|read\b|how loud|tell me|is |are )/i.test(text.trim())) {
     const read = direct.message.includes(' dB, pan ') ? direct.message : ''
     if (reply.changes.length)

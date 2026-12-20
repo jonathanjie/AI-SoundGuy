@@ -15,11 +15,23 @@ export function App() {
   const [provider, setProvider] = useState<Provider>('commands')
   const [view, show] = useState<'chat' | 'listen' | 'activity'>('chat')
   const [menu, setMenu] = useState(false)
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 1040px)').matches)
+  const [choosingSource, setChoosingSource] = useState(false)
   const [settings, setSettings] = useState(false)
   const [overview, setOverview] = useState(false)
   const [active, setActive] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const panelVisible = (!compact || menu) && !settings && !choosingSource && !loading
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1040px)')
+    const resized = () => {
+      setCompact(mq.matches)
+      if (!mq.matches) setMenu(false)
+    }
+    mq.addEventListener('change', resized)
+    return () => mq.removeEventListener('change', resized)
+  }, [])
   const file = useRef<HTMLInputElement>(null)
   const target = useRef<number | undefined>(undefined)
   const modal = useRef<HTMLDialogElement>(null)
@@ -57,6 +69,10 @@ export function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [desk, toggle, loading])
+  function sources() {
+    setChoosingSource(true)
+    modal.current?.showModal()
+  }
   function pick(id?: number) {
     target.current = id
     if (file.current) {
@@ -90,13 +106,14 @@ export function App() {
         settings={() => setSettings(true)}
         menu={() => setMenu(true)}
         toggle={toggle}
-        reset={() => modal.current?.showModal()}
+        reset={sources}
       />
       {menu && <button className="scrim" aria-label="Dismiss side panel" onClick={closeMenu} />}
       <Chat
         desk={desk}
         state={state}
         view={view}
+        visible={panelVisible}
         show={show}
         settings={() => setSettings(true)}
         close={closeMenu}
@@ -108,7 +125,7 @@ export function App() {
             state={state}
             config={config}
             onActive={setActive}
-            visible={view === 'listen' && !settings}
+            visible={view === 'listen' && panelVisible}
           />
         }
       />
@@ -123,7 +140,7 @@ export function App() {
             show('listen')
             setMenu(window.innerWidth <= 1040)
           }}
-          load={() => modal.current?.showModal()}
+          load={sources}
         />
         {!overview && (
           <Inspector
@@ -151,7 +168,12 @@ export function App() {
           close={() => setSettings(false)}
         />
       )}
-      <dialog className="session-dialog" ref={modal} aria-label="Rehearsal source">
+      <dialog
+        className="session-dialog"
+        ref={modal}
+        aria-label="Rehearsal source"
+        onClose={() => setChoosingSource(false)}
+      >
         <div className="dialog-head">
           <h2>Rehearsal source</h2>
           <button className="icon" aria-label="Close" onClick={() => modal.current?.close()}>
@@ -160,8 +182,9 @@ export function App() {
         </div>
         <p>
           Load up to 24 authorized audio files, one per strip, in file-picker order. Use the same
-          length for synchronized loops. Files stay in this tab unless you choose Gemini audio
-          analysis.
+          length for synchronized loops. Audio analysis runs here unless you choose a model. A local
+          audio model or Gemini receives short clips. Models can also receive channel names derived
+          from file names.
         </p>
         <p>
           Replacing a session clears its mix, chat and undo history. To replace one stem, use its

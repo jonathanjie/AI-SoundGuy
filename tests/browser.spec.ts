@@ -71,6 +71,8 @@ test('a pointer drag is a single reversible gesture and EQ alters the response g
   const before = await graph()
   await slider(p, 'Low EQ').press('ArrowRight')
   await expect(slider(p, 'Low EQ')).toHaveValue('-1.5')
+  await slider(p, 'Low EQ').press('Shift+ArrowLeft')
+  await expect(slider(p, 'Low EQ')).toHaveValue('-1.6')
   await expect.poll(graph).not.toEqual(before)
   await button(p, 'Equalizer enabled').click()
   await expect(slider(p, 'Low EQ')).toBeDisabled()
@@ -320,5 +322,32 @@ test('overview keeps all 24 channels, monitor and activity synchronized with the
   await expect(button(p, '17–24')).toHaveAttribute('aria-pressed', 'true')
   await expect(button(p, 'Mute Guest')).toHaveAttribute('aria-pressed', 'true')
   await expect(p.locator('.equalizer')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('covering the conversation cancels voice capture and drops a late transcript', async ({
+  page: p,
+}) => {
+  await p.addInitScript(() => {
+    Object.assign(window, {
+      SpeechRecognition: class {
+        onresult!: (e: unknown) => void
+        start() {}
+        abort() {
+          document.documentElement.dataset.canceled = 'true'
+          this.onresult({ results: [[{ transcript: 'Mute guitar' }]] })
+        }
+      },
+    })
+  })
+  const errors = await setup(p)
+  await button(p, 'Voice command').click()
+  await button(p, 'Start dictation').click()
+  await expect(button(p, 'Stop dictation')).toBeVisible()
+  await button(p, 'Load stems').click()
+  await expect(p.locator('html')).toHaveAttribute('data-canceled', 'true')
+  await button(p, 'Close').click()
+  await expect(p.locator('textarea')).toHaveValue('')
+  await expect(button(p, 'Voice command')).toBeVisible()
   expect(errors).toEqual([])
 })

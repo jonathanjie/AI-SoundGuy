@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { demoStems, LENGTH } from '../src/audio/demo'
-import { advise, measure, wav } from '../src/audio/analysis'
+import { advise, measure, wav, listeningClip } from '../src/audio/analysis'
 import { initialChannels } from '../src/desk'
 const rate = 24000
 const sine = (hz: number, amplitude: number) =>
@@ -54,4 +54,20 @@ describe('audio', () => {
     expect(v.getUint16(22, true)).toBe(1)
     expect(v.getUint32(40, true)).toBe(t.length * 2)
   })
+})
+
+it('preserves over-range waveforms without altering the measured source', () => {
+  const samples = Float32Array.from([-2, 1, 2])
+  const before = measure(samples, rate)
+  const { bytes, trimDb } = listeningClip(samples, rate)
+  expect(trimDb).toBeCloseTo(-6.9, 1)
+  const encoded = new DataView(bytes.buffer)
+  expect(encoded.getInt16(44, true)).toBeCloseTo(-29490, -1)
+  expect(encoded.getInt16(46, true)).toBeCloseTo(14745, -1)
+  expect(encoded.getInt16(48, true)).toBeCloseTo(29490, -1)
+  expect(measure(samples, rate)).toEqual(before)
+  expect(before.peak).toBeCloseTo(6, 1)
+  const normal = sine(200, 0.3)
+  expect(listeningClip(normal, rate).bytes).toEqual(wav(normal, rate))
+  expect(() => listeningClip(Float32Array.of(NaN), rate)).toThrow()
 })

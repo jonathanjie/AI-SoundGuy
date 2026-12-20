@@ -45,6 +45,7 @@ type VoiceWindow = Window & {
 type View = 'chat' | 'activity' | 'listen'
 interface ChatProps extends Shared {
   view: View
+  visible: boolean
   show: (v: View) => void
   settings: () => void
   close: () => void
@@ -61,6 +62,7 @@ export function Chat({
   desk,
   state,
   view,
+  visible,
   show,
   config,
   provider,
@@ -98,26 +100,33 @@ export function Chat({
   useEffect(() => {
     if (history.current) history.current.scrollTop = history.current.scrollHeight
   }, [messages, busy, view, preview])
-  useEffect(
-    () => () => {
-      speech.current?.abort()
-      recog.current?.abort()
+  function cancelVoice() {
+    const previous = recog.current
+    recog.current = null
+    speech.current?.abort()
+    speech.current = null
+    previous?.abort()
+    setVoice('off')
+  }
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) cancelVoice()
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      cancelVoice()
       request.current?.abort()
-    },
-    [],
-  )
+    }
+  }, [])
   useEffect(() => {
     request.current?.abort()
     setMessages([])
     setPreview(undefined)
   }, [provider, state.sourceNames])
   useEffect(() => {
-    if (view !== 'chat') {
-      speech.current?.abort()
-      recog.current?.abort()
-      setVoice('off')
-    }
-  }, [view])
+    if (view !== 'chat' || !visible) cancelVoice()
+  }, [view, visible])
   async function submit(text: string) {
     text = text.trim()
     if (!text || busy || voice === 'on') return
@@ -223,12 +232,16 @@ export function Chat({
     const rec = new Recognizer()
     rec.lang = 'en-US'
     rec.onresult = (e) => {
+      if (recog.current !== rec) return
       setDraft(e.results[0][0].transcript.trim().slice(0, 1600))
       field.current?.focus()
     }
-    rec.onerror = (e) =>
-      answer('Dictation stopped (' + e.error + '). You can still type a command.')
+    rec.onerror = (e) => {
+      if (recog.current === rec)
+        answer('Dictation stopped (' + e.error + '). You can still type a command.')
+    }
     rec.onend = () => {
+      if (recog.current !== rec) return
       recog.current = null
       setVoice('off')
     }
@@ -237,6 +250,7 @@ export function Chat({
       rec.start()
       setVoice('on')
     } catch {
+      recog.current = null
       setVoice('off')
       answer('Unable to start dictation. Check microphone permissions.')
     }

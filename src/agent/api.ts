@@ -1,6 +1,6 @@
 import { responseSchema, type Channel, type Reply, type Operation } from '../desk'
 import { localCommand } from './commands'
-import { wav, type Input, type Metrics, type Snapshot, advise } from '../audio/analysis'
+import { listeningClip, type Input, type Metrics, type Snapshot, advise } from '../audio/analysis'
 
 export type Provider = 'commands' | 'local' | 'gemini'
 export type Analyzer = 'signal' | 'localAudio' | 'gemini'
@@ -69,12 +69,10 @@ export function command(
       text,
       channels,
       selected,
-      history: history
-        .slice(-8)
-        .map(({ role, text, details }) => ({
-          role,
-          text: (text + (details ? ' ' + details : '')).slice(0, 1600),
-        })),
+      history: history.slice(-8).map(({ role, text, details }) => ({
+        role,
+        text: (text + (details ? ' ' + details : '')).slice(0, 1600),
+      })),
     },
     signal,
   )
@@ -101,14 +99,15 @@ export function listen(
     })
   if (analyzer === 'signal')
     return Promise.resolve(advise(input, metrics, snapshot.levels, channels, selected))
-  const audio = encode(wav(snapshot.samples, snapshot.sampleRate))
+  const { bytes, trimDb } = listeningClip(snapshot.samples, snapshot.sampleRate)
+  const audio = encode(bytes)
   return request(
     {
       provider: analyzer,
       text: 'Assess this excerpt and make a single subtle adjustment if warranted.',
       selected,
       channels,
-      listen: { input, audio, metrics, levels: snapshot.levels },
+      listen: { input, audio, metrics, trimDb, levels: snapshot.levels },
     },
     signal,
   )
