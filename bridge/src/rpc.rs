@@ -28,10 +28,11 @@ fn respond(path: &str, r: Value) -> Option<Value> {
     let p = &r["params"];
     let result = match r["method"].as_str()? {
         "initialize" => {
-            let version = match p["protocolVersion"].as_str() {
-                Some(v @ ("2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25")) => v,
-                _ => "2025-06-18",
-            };
+            const SUPPORTED: &[&str] = &["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
+            let version = p["protocolVersion"]
+                .as_str()
+                .filter(|v| SUPPORTED.contains(v))
+                .unwrap_or("2025-06-18");
             json!({"protocolVersion":version,"capabilities":{"tools":{}},"serverInfo":{"name":"sq6","version":env!("CARGO_PKG_VERSION")}})
         }
         "ping" => json!({}),

@@ -96,6 +96,12 @@ class Flow(unittest.TestCase):
         self.assertEqual(line(self.op, "fixture")["writes"], 0)
 
     def test_surface(self):
+        for requested, expected in (("2025-11-25", "2025-11-25"),
+                                    ("unknown", "2025-06-18")):
+            fresh = self.start("mcp", self.sock)
+            reply = line(fresh, json.dumps(dict(jsonrpc="2.0", id=2, method="initialize",
+                                                params={"protocolVersion": requested})))
+            self.assertEqual(reply["result"]["protocolVersion"], expected)
         self.assertEqual([t["name"] for t in self.rpc("tools/list")["tools"]],
                          ["read_send", "propose_send"])
         for tool in ("approve", "undo", "arm", "reconcile", "move", "write"):
