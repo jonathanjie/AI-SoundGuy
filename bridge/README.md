@@ -4,7 +4,7 @@ For the original Allen & Heath SQ-6. The default fixture uses a fictitious Test 
 
 ## Run locally
 
-Use a Unix computer with Rust/Cargo (tested with 1.88) and Python 3.10+ for tests. On macOS install Command Line Tools and Rust via rustup if needed. From the extracted sq6 directory run
+Use a Unix computer with Rust/Cargo (tested with 1.88) and Python 3.10+ for tests. On macOS install Command Line Tools and Rust via rustup if needed. From the bridge directory run
 
 ```sh
 cargo build --locked
@@ -72,6 +72,10 @@ The reference’s worked −20 example gives 63 49 while its Linear Taper table 
 Each TCP request uses a fresh connection, with a two-second connect limit and bounded I/O. A SET is followed by an independent GET. There is no assumed positive write acknowledgement. Response matching requires all four explicit CC statuses and the exact address. Running status, desk rounding, connection limits, asynchronous updates and timing may cause rejection or uncertainty. There are no transaction IDs. Even a matching response cannot prove causality. The final GET before SET reduces the race with another controller but cannot eliminate it.
 
 ## First closed rehearsal
+
+- [ ] Before signing in, have the desk administrator confirm that the authorized test account has **no User Scene set to load on login**. Stop if this is unclear. A login can recall a scene. Check the [SQ setup guide](https://support.allen-heath.com/hc/en-gb/articles/45947065818769-SQ-Setup) under user profiles and ganging.
+- [ ] In Setup → Ganging, check **all** memberships for the input and bus. Verify that the send, fader, mute, processing, EQ and dynamics controls cannot follow another input or propagate changes elsewhere. Keep other controllers and scene automation out of the test.
+- [ ] Trace the spare aux all the way through assignments, tie lines and physical/network patching. It must have no path to the house, any matrix, stream, recording destination or occupied output. An unchanged Main LR fader **does not establish unchanged audio**. Confirm isolation independently before any test. Use synthetic or explicitly authorized rehearsal audio only.
 
 - [ ] Use an original SQ-6 with confirmed V1.6.x firmware. Document the show, save a backup and record original levels. Physically disconnect PA, stream, monitor feeds and other downstream paths. Use a silent spare input and an isolated aux with no groups, gangs, stereo links, scene automation or competing editors affecting the pair. Check Main LR separately on the desk.
 - [ ] Confirm physical patch, input number, aux number and that the bus is actually configured as an aux. Verify Utility → General → MIDI mixer channel and **Linear Taper** on the surface before any read. Stop for unknown settings or conflicting workflows. Never switch the law on an active show for this test.
